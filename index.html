@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bizim Hikayemiz</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0d0a14">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Semişim">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="ikonlar/ikon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="ikonlar/ikon-192.png">
+<link rel="preload" href="fontlar/dancing-script-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fontlar/dancing-script-normal-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fontlar/cormorant-garamond-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fontlar/cormorant-garamond-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="veri/kilit.json" as="fetch" crossorigin>
+<link rel="stylesheet" href="css/ortak.css">
+<link rel="stylesheet" href="css/kilit.css">
+<link rel="stylesheet" href="css/hikaye.css">
+</head>
+<body>
+
+<div id="kilit" class="kilit" role="dialog" aria-label="Şifre ekranı">
+  <canvas class="kilit-gok" aria-hidden="true"></canvas>
+  <div class="kilit-ay" aria-hidden="true"></div>
+
+  <div class="kilit-icerik">
+    <header class="kilit-ust">
+      <div class="kilit-simge" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="64" height="64">
+          <defs>
+            <linearGradient id="kilit-altin" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#f3dcae"/>
+              <stop offset=".55" stop-color="#e9c98b"/>
+              <stop offset="1" stop-color="#c99a68"/>
+            </linearGradient>
+            <linearGradient id="kilit-gul" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#f1cf9e"/>
+              <stop offset=".45" stop-color="#e8a0a8"/>
+              <stop offset="1" stop-color="#b5566a"/>
+            </linearGradient>
+            <path id="kilit-kalp-yol" d="M32 55C19 46 9 38 9 26.5 9 19.5 14.3 14 21 14c4.6 0 8.6 2.6 11 6.4C34.4 16.6 38.4 14 43 14c6.7 0 12 5.5 12 12.5C55 38 45 46 32 55Z"/>
+          </defs>
+          <g class="kilit-parca kilit-asma">
+            <path d="M21 30v-7.5a11 11 0 0 1 22 0V30" fill="none" stroke="url(#kilit-altin)" stroke-width="4.4" stroke-linecap="round"/>
+          </g>
+          <g class="kilit-parca kilit-govde">
+            <rect x="13" y="28" width="38" height="28" rx="9" fill="url(#kilit-altin)"/>
+            <g class="kilit-delik">
+              <use href="#kilit-kalp-yol" transform="translate(32 42) scale(.24) translate(-32 -34.5)" fill="#2a1a2e"/>
+            </g>
+          </g>
+          <g class="kilit-parca kilit-kalp">
+            <use href="#kilit-kalp-yol" fill="url(#kilit-gul)"/>
+            <ellipse cx="22" cy="24" rx="5" ry="3.2" fill="#fff" opacity=".35" transform="rotate(-35 22 24)"/>
+          </g>
+        </svg>
+      </div>
+      <h1 class="kilit-baslik">
+        <span class="kilit-baslik-el">Semişim,</span>
+        <span class="kilit-baslik-alt">bu kapı sadece sana açılır</span>
+      </h1>
+    </header>
+
+    <section class="kilit-orta">
+      <div class="kilit-gosterge" aria-hidden="true">
+        <span class="hane" data-yer="G"></span><span class="hane" data-yer="G"></span>
+        <span class="ayrac">.</span>
+        <span class="hane" data-yer="A"></span><span class="hane" data-yer="A"></span>
+        <span class="ayrac">.</span>
+        <span class="hane" data-yer="Y"></span><span class="hane" data-yer="Y"></span><span class="hane" data-yer="Y"></span><span class="hane" data-yer="Y"></span>
+      </div>
+      <p class="kilit-ipucu" aria-live="polite"><span>Sadece sen bilirsin</span></p>
+      <p class="gorunmez" aria-live="polite" id="kilit-durum"></p>
+    </section>
+
+    <nav class="kilit-tuslar" aria-label="Rakam tuşları">
+      <button type="button" class="tus" data-rakam="1">1</button>
+      <button type="button" class="tus" data-rakam="2">2</button>
+      <button type="button" class="tus" data-rakam="3">3</button>
+      <button type="button" class="tus" data-rakam="4">4</button>
+      <button type="button" class="tus" data-rakam="5">5</button>
+      <button type="button" class="tus" data-rakam="6">6</button>
+      <button type="button" class="tus" data-rakam="7">7</button>
+      <button type="button" class="tus" data-rakam="8">8</button>
+      <button type="button" class="tus" data-rakam="9">9</button>
+      <span class="tus-bos" aria-hidden="true"></span>
+      <button type="button" class="tus" data-rakam="0">0</button>
+      <button type="button" class="tus tus-sil" data-sil aria-label="Sil">
+        <svg viewBox="0 0 32 24" width="28" height="21" aria-hidden="true"><path d="M10.5 3H27a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H10.5L3 12z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M14.5 8.5l7 7m0-7l-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+    </nav>
+  </div>
+
+  <div class="kilit-isik" aria-hidden="true"></div>
+</div>
+
+<main id="hikaye" hidden></main>
+
+<script>
+  // Service worker: yayinda her zaman; yerelde (localhost) sadece ?sw=1 ile, gelistirmeyi bayatlatmasin.
+  if ('serviceWorker' in navigator) {
+    var yerel = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+    if (!yerel || /[?&]sw=1/.test(location.search)) navigator.serviceWorker.register('sw.js').catch(function () {});
+  }
+</script>
+<script type="module" src="js/kilit.js"></script>
+<script type="module" src="js/hikaye.js"></script>
+</body>
+</html>
