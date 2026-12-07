@@ -55,6 +55,51 @@ function sesKilidiniAc() {
       k.buffer = b; k.connect(sesBaglami.destination); k.start(0);
       sessizCalindi = true;
     }
+    kilitMuzigiBaslat();
+  } catch (_) {}
+}
+
+// ---------- kilit muzigi: ilk dokunusta, ayni AudioContext ile, dongude ve yavas yukselerek ----------
+// site/muzik/kilit.m4a sifresizdir (sifreden once calar). Yoksa / cozulemezse sessizce gecilir.
+const kilitMuzik = { basladi: false, bitti: false, kazanc: null, kaynak: null };
+function kilitMuzikDurumu(d) { document.documentElement.dataset.kilitMuzik = d; }
+function kilitMuzigiBaslat() {
+  if (kilitMuzik.basladi || !sesBaglami) return;
+  kilitMuzik.basladi = true;
+  kilitMuzikDurumu('yukleniyor');
+  (async () => {
+    try {
+      const r = await fetch('muzik/kilit.m4a');
+      if (!r.ok) return kilitMuzikDurumu('yok');
+      const tampon = await sesBaglami.decodeAudioData(await r.arrayBuffer());
+      if (kilitMuzik.bitti) return kilitMuzikDurumu('sondu');
+      let sessiz = false;
+      try { sessiz = localStorage.getItem('hk-sessiz') === '1'; } catch (_) {}
+      const kazanc = sesBaglami.createGain();
+      kazanc.connect(sesBaglami.destination);
+      const kaynak = sesBaglami.createBufferSource();
+      kaynak.buffer = tampon; kaynak.loop = true; kaynak.connect(kazanc);
+      const t = sesBaglami.currentTime;
+      kazanc.gain.setValueAtTime(0, t);
+      kazanc.gain.linearRampToValueAtTime(sessiz ? 0 : 1, t + 3);
+      kaynak.start(t);
+      Object.assign(kilitMuzik, { kazanc, kaynak });
+      kilitMuzikDurumu(sessiz ? 'sessiz' : 'caliyor');
+    } catch (_) { kilitMuzikDurumu('yok'); }
+  })();
+}
+function kilitMuzigiSondur(sn = 2) {
+  kilitMuzik.bitti = true;
+  const { kazanc, kaynak } = kilitMuzik;
+  if (!kazanc || !sesBaglami) return;
+  try {
+    const t = sesBaglami.currentTime;
+    kazanc.gain.cancelScheduledValues(t);
+    kazanc.gain.setValueAtTime(kazanc.gain.value, t);
+    kazanc.gain.linearRampToValueAtTime(0, t + sn);
+    kaynak.onended = () => { kaynak.disconnect(); kazanc.disconnect(); kilitMuzikDurumu('sondu'); };
+    kaynak.stop(t + sn + 0.05);
+    kilitMuzikDurumu('sonuyor');
   } catch (_) {}
 }
 
@@ -254,6 +299,7 @@ async function ac(key, manifest, notSozu) {
   durum.textContent = 'Kilit açıldı';
   const dosyaAl = dosyaAlYap(key, manifest);
   if (sesBaglami && sesBaglami.state !== 'running') sesBaglami.resume().catch(() => {});
+  kilitMuzigiSondur(2);                 // kalp animasyonu boyunca soner; hikayenin ilk sarkisi temiz baslar
 
   const r = simge.getBoundingClientRect();
   const hedefY = window.innerHeight * 0.45;

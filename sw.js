@@ -1,7 +1,7 @@
 // sw.js - Ajan 1. Once onbellek, sonra ag. Surum degisince eski onbellek silinir.
 // Asagidaki blogu araclar/hazirla.mjs her calistiginda yeniden yazar.
 // @@HAZIRLA-BASLA (hazirla.mjs yazar, elle degistirme)
-const SURUM = '275bdb15b29a';
+const SURUM = 'eeaab95c1a2b';
 const DOSYALAR = [
   "./",
   "css/ana.css",
@@ -43,6 +43,7 @@ const DOSYALAR = [
   "js/sahneler/zaman-cizelgesi.js",
   "js/ses.js",
   "manifest.webmanifest",
+  "muzik/kilit.m4a",
   "veri/f-01.bin",
   "veri/f-05.bin",
   "veri/f-06.bin",
@@ -63,7 +64,6 @@ const DOSYALAR = [
   "veri/f-23.bin",
   "veri/f-24.bin",
   "veri/f-26.bin",
-  "veri/f-27.bin",
   "veri/f-28.bin",
   "veri/f-29.bin",
   "veri/f-30.bin",
@@ -72,6 +72,7 @@ const DOSYALAR = [
   "veri/f-34.bin",
   "veri/f-37.bin",
   "veri/f-39.bin",
+  "veri/f-40.bin",
   "veri/f-41.bin",
   "veri/f-43.bin",
   "veri/f-47.bin",
@@ -79,11 +80,13 @@ const DOSYALAR = [
   "veri/kilit.json",
   "veri/manifest.bin",
   "veri/s-dilerim-ki.bin",
-  "veri/s-gokhan-ask.bin",
+  "veri/s-ebru-beyaz.bin",
   "veri/s-lia-kalbim.bin",
-  "veri/s-maw-sen.bin",
+  "veri/s-mavi-ay.bin",
+  "veri/s-maw-ruya.bin",
   "veri/s-onlife-vlyubilsya.bin",
   "veri/s-yalin-ben-bilmem.bin",
+  "veri/s-yalin-misafir.bin",
   "veri/s-yalin-sensiz.bin",
   "veri/s-yalin-sesinde.bin"
 ];
