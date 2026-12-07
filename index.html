@@ -109,7 +109,15 @@
   // Service worker: yayinda her zaman; yerelde (localhost) sadece ?sw=1 ile, gelistirmeyi bayatlatmasin.
   if ('serviceWorker' in navigator) {
     var yerel = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
-    if (!yerel || /[?&]sw=1/.test(location.search)) navigator.serviceWorker.register('sw.js').catch(function () {});
+    if (!yerel || /[?&]sw=1/.test(location.search)) {
+      // Guncelleme: eski kopya acildiysa ve yeni surum devraldiysa, sifre girilmeden once sayfayi yenile.
+      // Yoksa eski sayfa yeni (farkli tuzla sifrelenmis) dosyalari cozemez ve sarkilar sessizce atlanir.
+      var guncellemeVar = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (guncellemeVar && !window.kilitDetay && !window.__yenilendi) { window.__yenilendi = true; location.reload(); }
+      });
+      navigator.serviceWorker.register('sw.js').then(function (k) { k.update().catch(function () {}); }).catch(function () {});
+    }
   }
 </script>
 <script type="module" src="js/kilit.js"></script>
