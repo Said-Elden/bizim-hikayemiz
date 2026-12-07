@@ -77,15 +77,25 @@ function tamponAl(id) {
     });
   })().catch((h) => {
     console.warn('[ses] sarki atlandi:', id, h && h.message);
+    if (tamponlar.get(id) === soz) tamponlar.delete(id); // sonra yeniden denensin
     return null;
   });
   tamponlar.set(id, soz);
   return soz;
 }
 
+// Bellek: cozulmus sarki ~0.4 MB/sn (48 kHz stereo). Hepsini tutmak iPhone'da ~300 MB eder ve
+// Safari sonraki sarki/fotograflari sessizce cozemez. Sadece calan + siradaki tutulur.
+const istenen = new Set();
+function bellekTemizle(tut) {
+  for (const id of [...tamponlar.keys()]) if (!tut.has(id)) tamponlar.delete(id);
+}
+
 /** Sarkiyi onceden indirip cozer (sessizce). */
 export function sarkiHazirla(id) {
-  if (id && manifest?.sarkilar?.[id]) tamponAl(id);
+  if (!id || !manifest?.sarkilar?.[id]) return;
+  istenen.add(id);
+  tamponAl(id);
 }
 
 function parcaBaslat(id, tampon) {
@@ -146,6 +156,8 @@ export async function sarkiCal(id) {
   simdiki = parcaBaslat(id, tampon);
   if (eski) parcaSondur(eski);
   if (dugme) dugme.hidden = false;
+  bellekTemizle(new Set([id, ...istenen]));
+  istenen.clear();
 }
 
 /** Calan sarkiyi yumusakca sondurur (ana ekrana gecerken). Sonraki sarkiCal bastan baslatir. */
@@ -153,6 +165,8 @@ export function sarkiDurdur() {
   istekNo++;
   if (bag && simdiki) parcaSondur(simdiki);
   simdiki = null;
+  istenen.clear();
+  bellekTemizle(new Set());
 }
 
 /** true -> sessiz, false -> sesli. */

@@ -97,11 +97,33 @@ function kilitMuzigiSondur(sn = 2) {
     kazanc.gain.cancelScheduledValues(t);
     kazanc.gain.setValueAtTime(kazanc.gain.value, t);
     kazanc.gain.linearRampToValueAtTime(0, t + sn);
-    kaynak.onended = () => { kaynak.disconnect(); kazanc.disconnect(); kilitMuzikDurumu('sondu'); };
+    // Bellek: cozulmus tampon (~40 MB) hikaye sarkilarina yer acsin diye referanslar birakilir.
+    kaynak.onended = () => {
+      kaynak.disconnect(); kazanc.disconnect();
+      kilitMuzik.kaynak = null; kilitMuzik.kazanc = null;
+      kilitMuzikDurumu('sondu');
+    };
     kaynak.stop(t + sn + 0.05);
     kilitMuzikDurumu('sonuyor');
   } catch (_) {}
 }
+
+// ---------- ana ekrana ekle ipucu ----------
+// iPhone'da "yukle" dugmesi yapilamaz (Apple izin vermiyor); sadece nasil eklenecegi gosterilir.
+(function anaEkranIpucu() {
+  const p = document.querySelector('.kilit-ekle');
+  if (!p) return;
+  const ua = navigator.userAgent || '';
+  const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const uygulama = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  if (!ios || uygulama) return;
+  const paylas = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const uygulamaIci = /Instagram|FBAN|FBAV|WhatsApp|Telegram|Snapchat|TikTok|Line\//.test(ua);
+  p.innerHTML = uygulamaIci
+    ? 'Uygulama gibi açmak için bu sayfayı <b>Safari</b>\'de aç'
+    : 'Uygulama olarak: ' + paylas + ' <b>Paylaş</b> › <b>Ana Ekrana Ekle</b>';
+  p.hidden = false;
+})();
 
 // ---------- gosterge ----------
 function ciz(yeniIndeks = -1) {

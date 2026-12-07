@@ -225,3 +225,15 @@
   .kilit-baslik-alt{font-size:17px}
   .kilit-ipucu{margin-top:6px}
 }
+
+/* ---- Ana ekrana ekle ipucu (sadece iPhone tarayicisinda, uygulama olarak acik degilken) ---- */
+.kilit-ekle{
+  position:absolute; z-index:2; left:0; right:0;
+  bottom:calc(var(--guvenli-alt) + 8px);
+  margin:0 auto; padding:0 24px; max-width:440px;
+  text-align:center; font-size:12.5px; line-height:1.4; letter-spacing:.01em;
+  color:rgba(243,220,174,.72);
+  opacity:0; animation:kilit-yuksel 1s 1.8s var(--yumusak) forwards;
+}
+.kilit-ekle b{font-weight:600; color:rgba(243,220,174,.92)}
+.kilit-ekle svg{vertical-align:-2px; margin:0 1px}

@@ -117,7 +117,7 @@ async function baslat({ manifest, dosyaAl, sesBaglami }) {
   const fotoSoz = new Map();
   function fotoYukle(id) {
     if (!fotoSoz.has(id)) {
-      fotoSoz.set(id, (async () => {
+      const soz = (async () => {
         const m = manifest?.fotolar?.[id];
         if (!m) return null;
         const url = await dosyaAl(m.dosya);
@@ -126,7 +126,12 @@ async function baslat({ manifest, dosyaAl, sesBaglami }) {
         img.src = url;
         try { await img.decode(); } catch { /* yine de dene */ }
         return { id, url, en: m.en || img.naturalWidth || 3, boy: m.boy || img.naturalHeight || 4 };
-      })().catch((h) => { console.warn('[hikaye] foto yuklenemedi', id, h && h.message); return null; }));
+      })().catch((h) => {
+        console.warn('[hikaye] foto yuklenemedi', id, h && h.message);
+        if (fotoSoz.get(id) === soz) fotoSoz.delete(id); // sonra yeniden denensin
+        return null;
+      });
+      fotoSoz.set(id, soz);
     }
     return fotoSoz.get(id);
   }
@@ -166,10 +171,11 @@ async function baslat({ manifest, dosyaAl, sesBaglami }) {
     const bolum = bolumler[i];
     sarkiCal(etkinSarki(i));
 
-    // bu bolumun fotograflarini hazirla (en fazla ~3 sn bekle)
+    // bu bolumun fotograflarini hazirla. iPhone uzun sarki cozerken foto 3 sn'yi asabiliyor;
+    // tek fotolu sahnelerde (Bir gun, final) foto eksik kalmasin diye 12 sn'ye kadar beklenir.
     const yukTimer = setTimeout(() => yukleniyor.classList.add('hk-yukleniyor-gorunur'), 450);
     const ids = fotoIdleri(bolum);
-    await Promise.race([Promise.all(ids.map(fotoYukle)), new Promise((r) => setTimeout(r, 3000))]);
+    await Promise.race([Promise.all(ids.map(fotoYukle)), new Promise((r) => setTimeout(r, 12000))]);
     clearTimeout(yukTimer);
     yukleniyor.classList.remove('hk-yukleniyor-gorunur');
     const fotolar = new Map();
