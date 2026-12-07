@@ -55,6 +55,7 @@ export function olustur(bolum, ctx) {
     bas.classList.add('hk-oynat');
     await z.bekle(basSure + 900);
     bas.classList.add('hk-ac-bas-yukari');
+    await z.bekle(1400); // baslik yukari suzulurken cumleler ustune binmesin
     for (const oge of bolum.ogeler || []) {
       if (oge.tip === 'sayac') {
         const s = sayac(oge, z);

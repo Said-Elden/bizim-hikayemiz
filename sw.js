@@ -1,9 +1,10 @@
 // sw.js - Ajan 1. Once onbellek, sonra ag. Surum degisince eski onbellek silinir.
 // Asagidaki blogu araclar/hazirla.mjs her calistiginda yeniden yazar.
 // @@HAZIRLA-BASLA (hazirla.mjs yazar, elle degistirme)
-const SURUM = 'be0f13ba58f1';
+const SURUM = '97c5bbc0ddad';
 const DOSYALAR = [
   "./",
+  "css/ana.css",
   "css/hikaye.css",
   "css/kilit.css",
   "css/ortak.css",
@@ -19,6 +20,14 @@ const DOSYALAR = [
   "ikonlar/ikon-192.png",
   "ikonlar/ikon-512.png",
   "index.html",
+  "js/ana/ana.js",
+  "js/ana/api.js",
+  "js/ana/ayar.js",
+  "js/ana/bildirim.js",
+  "js/ana/biz.js",
+  "js/ana/fotolar.js",
+  "js/ana/notlar.js",
+  "js/ana/yardimci.js",
   "js/efektler.js",
   "js/hikaye.js",
   "js/kilit.js",
@@ -68,7 +77,15 @@ const DOSYALAR = [
   "veri/f-47.bin",
   "veri/f-52.bin",
   "veri/kilit.json",
-  "veri/manifest.bin"
+  "veri/manifest.bin",
+  "veri/s-dilerim-ki.bin",
+  "veri/s-gokhan-ask.bin",
+  "veri/s-lia-kalbim.bin",
+  "veri/s-maw-sen.bin",
+  "veri/s-onlife-vlyubilsya.bin",
+  "veri/s-yalin-ben-bilmem.bin",
+  "veri/s-yalin-sensiz.bin",
+  "veri/s-yalin-sesinde.bin"
 ];
 // @@HAZIRLA-BITIR
 
@@ -120,5 +137,42 @@ self.addEventListener('fetch', (e) => {
       if (yedek) return yedek;
       throw err;
     }
+  })());
+});
+
+// ---------- Web Push (Ajan B) ----------
+// Yuk (sunucu): { "baslik": "💌 Yeni not", "govde": "Semiha sana bir not yazdı", "url": "./#notlar" }
+self.addEventListener('push', (e) => {
+  let yuk = {};
+  try { yuk = e.data ? e.data.json() : {}; } catch (_) {
+    try { yuk = { govde: e.data ? e.data.text() : '' }; } catch (_) { yuk = {}; }
+  }
+  const baslik = yuk.baslik || '💌 Yeni not';
+  const url = yuk.url || './#notlar';
+  e.waitUntil(Promise.all([
+    self.registration.showNotification(baslik, {
+      body: yuk.govde || 'Sana bir not var',
+      icon: 'ikonlar/ikon-192.png',
+      badge: 'ikonlar/ikon-192.png',
+      tag: 'yeni-not',
+      renotify: true,
+      data: { url },
+    }),
+    self.navigator && self.navigator.setAppBadge ? self.navigator.setAppBadge(1).catch(() => {}) : null,
+  ]));
+});
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const hedef = new URL((e.notification.data && e.notification.data.url) || './#notlar', self.registration.scope).href;
+  e.waitUntil((async () => {
+    const pencereler = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const p = pencereler.find((c) => c.url.startsWith(self.registration.scope)) || pencereler[0];
+    if (p) {
+      // acik uygulama: sayfayi yeniden yuklemeden Notlar'a gecsin (kilit aciksa sifre tekrar sorulmaz)
+      p.postMessage({ tip: 'notlar-ac' });
+      try { return await p.focus(); } catch (_) { return undefined; }
+    }
+    return self.clients.openWindow(hedef);
   })());
 });

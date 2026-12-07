@@ -33,7 +33,7 @@ export function olustur(bolum, ctx) {
   const fotoOge = (bolum.ogeler || []).find((o) => o.tip === 'foto' && ctx.foto(o.foto));
   const sayacSayisi = (bolum.ogeler || []).filter((o) => o.tip === 'sayac').length;
   const yaziSayisi = (bolum.ogeler || []).filter((o) => o.metin && o.tip !== 'sayac').length;
-  const fotoMaxH = H * Math.max(0.24, 0.42 - yaziSayisi * 0.035 - sayacSayisi * 0.06);
+  const fotoMaxH = H * Math.max(0.2, 0.36 - yaziSayisi * 0.035 - sayacSayisi * 0.06);
 
   for (const oge of bolum.ogeler || []) {
     if (oge.tip === 'foto') {
@@ -73,11 +73,18 @@ export function olustur(bolum, ctx) {
     }
   }
 
-  const bastan = h('button', 'hk-fn-bastan');
+  // son dugmeler: ana sayfaya gec (birincil) ve bastan izle
+  const dugmeler = h('div', 'hk-fn-dugmeler');
+  const ana = h('button', 'hk-fn-dugme hk-fn-ana');
+  ana.type = 'button';
+  ana.innerHTML = '<span>Ana sayfamıza geç</span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  ana.addEventListener('click', (e) => { e.stopPropagation(); ctx.anaEkran?.(); });
+  const bastan = h('button', 'hk-fn-dugme hk-fn-bastan');
   bastan.type = 'button';
   bastan.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4v4h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Baştan izle</span>';
   bastan.addEventListener('click', (e) => { e.stopPropagation(); ctx.bastan(); });
-  sk.govde.appendChild(bastan);
+  dugmeler.append(ana, bastan);
+  sk.govde.appendChild(dugmeler);
 
   let bitis = 0;
 
@@ -96,10 +103,10 @@ export function olustur(bolum, ctx) {
   return {
     el: sk.el,
     basla() {
-      ctx.efekt.kalpYagmuru({ yogunluk: 1.6 });
+      ctx.efekt.kalpYagmuru({ yogunluk: 0.55 });
       oynat(false);
       bitis = performance.now() + t;
-      z.sonra(t + 2500, () => bastan.classList.add('hk-fn-bastan-gorunur'));
+      z.sonra(t + 2500, () => dugmeler.classList.add('hk-fn-dugmeler-gorunur'));
     },
     // Son bolum: dokunus akisi hizlandirmaz, sadece dokunulan yerde kalpler patlar.
     ileri(olay) {

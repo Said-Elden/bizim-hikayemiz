@@ -1,5 +1,5 @@
 // kilit.js - Ajan 1. Sifre ekrani, anahtar turetme, ses kilidini acma, 'kilit-acildi' olayi.
-import { anahtarTuret, coz } from './kripto.js';
+import { anahtarTuret, coz, normalizeSifre } from './kripto.js';
 
 const kok = document.getElementById('kilit');
 const hikaye = document.getElementById('hikaye');
@@ -177,7 +177,7 @@ async function dene() {
   }
   await enAz();
   kok.classList.remove('bekliyor');
-  ac(key, manifest);
+  ac(key, manifest, notBilgileri(rakamlar));
 }
 
 async function temizle(titret) {
@@ -228,8 +228,29 @@ function dosyaAlYap(key, manifest) {
   };
 }
 
+// ---------- notlar (Ajan B): erisim belirteci ve not anahtari ----------
+// erisim = hex(PBKDF2-SHA256(sifre, "bizim-notlar-erisim-v1", 100000, 256 bit)) -> sunucuya X-Erisim basligi.
+// notAnahtari: sabit tuzlu ayri AES-GCM anahtari. Icerik anahtari kullanilmaz, cunku hazirla.mjs her
+// calistiginda tuzu yeniler; notlar icerik anahtariyla sifrelenseydi her yeniden hazirlamada eski notlar acilamazdi.
+async function notBilgileri(sifre) {
+  try {
+    const subtle = crypto.subtle;
+    const yaz = (m) => new TextEncoder().encode(m);
+    const ham = await subtle.importKey('raw', yaz(normalizeSifre(sifre)), 'PBKDF2', false, ['deriveBits', 'deriveKey']);
+    const [bitler, notAnahtari] = await Promise.all([
+      subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: yaz('bizim-notlar-erisim-v1'), iterations: 100000 }, ham, 256),
+      subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: yaz('bizim-notlar-anahtar-v1'), iterations: 100000 },
+        ham, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']),
+    ]);
+    const erisim = [...new Uint8Array(bitler)].map((b) => b.toString(16).padStart(2, '0')).join('');
+    return { erisim, notAnahtari };
+  } catch (_) {
+    return { erisim: '', notAnahtari: null };
+  }
+}
+
 // ---------- acilis: kilit kalbe donusur, atar, patlar, isik yayilir ----------
-async function ac(key, manifest) {
+async function ac(key, manifest, notSozu) {
   durum.textContent = 'Kilit açıldı';
   const dosyaAl = dosyaAlYap(key, manifest);
   if (sesBaglami && sesBaglami.state !== 'running') sesBaglami.resume().catch(() => {});
@@ -249,8 +270,9 @@ async function ac(key, manifest) {
   gok.patlat(window.innerWidth / 2, hedefY);
   await bekle(480);
 
+  const { erisim, notAnahtari } = await notSozu; // animasyon sirasinda turetildi, burada beklemez
   hikaye.hidden = false;
-  const detail = { manifest, dosyaAl, sesBaglami };
+  const detail = { manifest, dosyaAl, sesBaglami, erisim, notAnahtari };
   window.kilitDetay = detail;           // olaydan sonra yuklenen modul icin yedek
   document.dispatchEvent(new CustomEvent('kilit-acildi', { detail }));
 

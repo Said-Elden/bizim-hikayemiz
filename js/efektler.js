@@ -99,7 +99,7 @@ export function efektHazirla(kap) {
       tur: 'yagmur', img: sec(kalpler),
       x: rastgele(-10, en + 10), y: -30,
       vy: 34 + s * 70, vx: 0, salin: rastgele(10, 30), faz: rastgele(0, 6.28), hizF: rastgele(0.5, 1.2),
-      s, a: rastgele(0.55, 0.95), r: rastgele(-0.4, 0.4), vr: rastgele(-0.5, 0.5), omur: Infinity,
+      s, a: rastgele(0.35, 0.75), r: rastgele(-0.4, 0.4), vr: rastgele(-0.5, 0.5), omur: Infinity,
     });
   }
 

@@ -1,6 +1,6 @@
 // hikaye.js - Ajan 2. Hikaye motoru: `kilit-acildi` olayini dinler, bolumleri sirayla #hikaye icine cizer.
-// Ileri: yukari kaydirma / ust kenar disinda dokunma. Geri: ust kenara dokunma / asagi kaydirma.
-import { sesHazirla, sarkiCal, sarkiHazirla } from './ses.js';
+// Ileri: ekranin sag yarisina dokunma, sola/yukari kaydirma. Geri: sol yarisina dokunma, saga/asagi kaydirma.
+import { sesHazirla, sarkiCal, sarkiHazirla, sarkiDurdur } from './ses.js';
 import { efektHazirla } from './efektler.js';
 import { olustur as acilis } from './sahneler/acilis.js';
 import { olustur as zamanCizelgesi } from './sahneler/zaman-cizelgesi.js';
@@ -24,18 +24,40 @@ const SAHNELER = {
 
 const GECIS_MS = 1100;
 
-let basladi = false;
+const IZLENDI = 'hikaye-izlendi';
+let detay = null;   // kilit-acildi detail'i (hikaye-baslat icin saklanir)
+let motor = null;   // baslat() kurunca: { bastan(), ayril() }
+let kuruluyor = null;
 
-document.addEventListener('kilit-acildi', (e) => {
-  if (basladi) return;
-  basladi = true;
-  baslat(e.detail || {}).catch((h) => console.error('[hikaye] baslatilamadi', h));
-});
-// Olay bu modul yuklenmeden yayildiysa kilit.js'in biraktigi yedekten basla
-if (window.kilitDetay && !basladi) {
-  basladi = true;
-  baslat(window.kilitDetay).catch((h) => console.error('[hikaye] baslatilamadi', h));
+function izlendiMi() { try { return localStorage.getItem(IZLENDI) === '1'; } catch { return false; } }
+function anaGizle() { const a = document.getElementById('ana'); if (a) a.hidden = true; }
+
+function kilitAcildi(d) {
+  if (detay) return;
+  detay = d || {};
+  if (izlendiMi()) {
+    // hikaye daha once izlendi: hikaye ve ses baslamaz, dogrudan ana ekran
+    const kok = document.getElementById('hikaye');
+    if (kok) kok.hidden = true;
+    document.dispatchEvent(new CustomEvent('ana-ekran-ac'));
+    return;
+  }
+  kuruluyor = baslat(detay).catch((h) => console.error('[hikaye] baslatilamadi', h));
 }
+
+document.addEventListener('kilit-acildi', (e) => kilitAcildi(e.detail));
+// Olay bu modul yuklenmeden yayildiysa kilit.js'in biraktigi yedekten basla
+if (window.kilitDetay) kilitAcildi(window.kilitDetay);
+
+// Ana ekrandan "tekrar izle": #ana gizlenir, hikaye bastan (sarkilarla) oynar
+document.addEventListener('hikaye-baslat', async () => {
+  if (!detay) return;
+  anaGizle();
+  const kok = document.getElementById('hikaye');
+  if (kok) kok.hidden = false;
+  if (!motor && !kuruluyor) kuruluyor = baslat(detay).catch((h) => console.error('[hikaye] baslatilamadi', h));
+  else if (motor) motor.bastan();
+});
 
 async function baslat({ manifest, dosyaAl, sesBaglami }) {
   const kok = document.getElementById('hikaye');
@@ -67,8 +89,22 @@ async function baslat({ manifest, dosyaAl, sesBaglami }) {
   const ipucu = document.createElement('div');
   ipucu.className = 'hk-ipucu';
   ipucu.setAttribute('aria-hidden', 'true');
-  ipucu.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M6 14.5l6-6 6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>devam</span>';
+  ipucu.innerHTML = '<span>devam</span><svg viewBox="0 0 24 24" width="16" height="16"><path d="M9.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   kok.appendChild(ipucu);
+
+  // ilk acilista bir kez: sol yarisi geri, sag yarisi ileri
+  const yon = document.createElement('div');
+  yon.className = 'hk-yon';
+  yon.setAttribute('aria-hidden', 'true');
+  yon.innerHTML = '<div class="hk-yon-y hk-yon-sol"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M14.5 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>sol: geri</span></div><div class="hk-yon-y hk-yon-sag"><span>sağ: ileri</span><svg viewBox="0 0 24 24" width="22" height="22"><path d="M9.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>';
+  kok.appendChild(yon);
+  let yonGosterildi = false;
+  function yonGoster() {
+    if (yonGosterildi) return;
+    yonGosterildi = true;
+    yon.classList.add('hk-yon-gorunur');
+    setTimeout(() => yon.classList.remove('hk-yon-gorunur'), 4200);
+  }
 
   const yukleniyor = document.createElement('div');
   yukleniyor.className = 'hk-yukleniyor';
@@ -113,7 +149,10 @@ async function baslat({ manifest, dosyaAl, sesBaglami }) {
     clearTimeout(ipucuZaman);
     if (!v) { ipucu.classList.remove('hk-ipucu-gorunur'); return; }
     if (sira >= N - 1) return;
-    ipucuZaman = setTimeout(() => ipucu.classList.add('hk-ipucu-gorunur'), 1600);
+    ipucuZaman = setTimeout(() => {
+      if (!yonGosterildi) yonGoster();
+      else ipucu.classList.add('hk-ipucu-gorunur');
+    }, 1600);
   }
 
   function ilerlemeGuncelle(i) {
@@ -144,6 +183,7 @@ async function baslat({ manifest, dosyaAl, sesBaglami }) {
       foto: (id) => fotolar.get(id) || null,
       bekliyor: (v) => { if (aktif === sahne) ipucuGoster(v); },
       bastan: () => git(0, -1),
+      anaEkran: () => ayril(),
     };
     let sahne;
     const yap = SAHNELER[bolum.sahne] || fotoYigini;
@@ -204,6 +244,9 @@ async function baslat({ manifest, dosyaAl, sesBaglami }) {
     bas = { x: e.clientX, y: e.clientY, t: performance.now(), hedef: e.target };
   });
   kok.addEventListener('pointercancel', () => { bas = null; });
+  // mektup gibi kayan alanlarda: kaydirmayi durdurmak icin yapilan dokunus gezinme sayilmasin
+  let sonKaydirma = 0;
+  kok.addEventListener('scroll', () => { sonKaydirma = performance.now(); }, { capture: true, passive: true });
   kok.addEventListener('pointerup', (e) => {
     if (!bas || !e.isPrimary) return;
     const b = bas; bas = null;
@@ -211,14 +254,19 @@ async function baslat({ manifest, dosyaAl, sesBaglami }) {
     const dx = e.clientX - b.x, dy = e.clientY - b.y, dt = performance.now() - b.t;
     const kaydirAlan = b.hedef.closest && b.hedef.closest('[data-kaydir]');
     if (Math.abs(dy) > 48 && Math.abs(dy) > Math.abs(dx) * 1.2 && dt < 900) {
-      if (kaydirAlan) return; // mektup gibi kayan alanlarda kaydirma metni kaydirir
+      if (kaydirAlan) return; // mektup gibi kayan alanlarda dikey kaydirma metni kaydirir
       if (dy < 0) ileri(); else geri();
       return;
     }
-    if (Math.hypot(dx, dy) < 14 && dt < 650) {
+    if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.5 && dt < 900) {
+      if (dx < 0) ileri(); else geri();
+      return;
+    }
+    if (Math.hypot(dx, dy) < 12 && dt < 600) {
+      if (kaydirAlan && performance.now() - sonKaydirma < 400) return;
+      yon.classList.remove('hk-yon-gorunur');
       const r = kok.getBoundingClientRect();
-      const ustBant = Math.max(84, r.height * 0.11);
-      if (e.clientY - r.top < ustBant) { geri(); return; }
+      if (e.clientX - r.left < r.width / 2) { geri(); return; }
       if (!gecisVar && aktif?.dokun) {
         let tuketti = false;
         try { tuketti = aktif.dokun(e); } catch (h) { console.error(h); }
@@ -232,6 +280,30 @@ async function baslat({ manifest, dosyaAl, sesBaglami }) {
     if (['ArrowRight', 'ArrowDown', ' ', 'Enter', 'PageDown'].includes(e.key)) { e.preventDefault(); ileri(); }
     else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); geri(); }
   });
+
+  // final'den ana ekrana: bayragi koy, sesi ve sahneyi durdur, #hikaye'yi gizle
+  function ayril() {
+    try { localStorage.setItem(IZLENDI, '1'); } catch {}
+    ipucuGoster(false);
+    sarkiDurdur();
+    efekt.yagmuruDurdur();
+    efekt.ortam(null);
+    if (aktif) { try { aktif.bitir?.(); } catch {} aktif.el.remove(); aktif = null; }
+    sira = -1;
+    gecisVar = false;
+    kok.hidden = true;
+    document.dispatchEvent(new CustomEvent('ana-ekran-ac'));
+  }
+  motor = {
+    bastan() {
+      kok.hidden = false;
+      if (aktif) { try { aktif.bitir?.(); } catch {} aktif.el.remove(); aktif = null; }
+      gecisVar = false;
+      sira = -1;
+      if (N) git(0, 1);
+    },
+    ayril,
+  };
 
   // --- baslangic: #kilit cikisini bitirip #hikaye gorunur olunca ilk bolum ---
   onYukle(0);

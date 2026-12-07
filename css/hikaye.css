@@ -42,18 +42,30 @@
 .hk-ses .hk-ses-dalga{animation:hk-dalga 2.4s ease-in-out infinite}
 @keyframes hk-dalga{50%{opacity:.35}}
 
-/* devam ipucu */
+/* devam ipucu (sag alt: sag yariya dokun) */
 .hk-ipucu{
-  position:absolute; z-index:8; left:0; right:0; margin:auto; width:max-content;
-  bottom:calc(var(--guvenli-alt, 0px) + 8px);
-  display:flex; flex-direction:column; align-items:center; gap:1px;
+  position:absolute; z-index:8;
+  right:calc(var(--guvenli-sag, 0px) + 16px); bottom:calc(var(--guvenli-alt, 0px) + 10px);
+  display:flex; align-items:center; gap:2px;
   color:var(--soluk); font-family:var(--font-ui); font-size:.58rem; letter-spacing:.3em; text-transform:uppercase;
   opacity:0; transition:opacity 1s ease; pointer-events:none;
 }
-.hk-ipucu span{padding-left:.3em}
 .hk-ipucu-gorunur{opacity:.7}
-.hk-ipucu svg{animation:hk-zipla 2.4s ease-in-out infinite}
-@keyframes hk-zipla{0%,100%{transform:translateY(2px); opacity:.6} 50%{transform:translateY(-4px); opacity:1}}
+.hk-ipucu svg{animation:hk-durt 2.4s ease-in-out infinite}
+@keyframes hk-durt{0%,100%{transform:translateX(-1px); opacity:.6} 50%{transform:translateX(4px); opacity:1}}
+
+/* ilk acilista bir kez: sol geri / sag ileri */
+.hk-yon{position:absolute; inset:0; z-index:8; display:flex; pointer-events:none; opacity:0; transition:opacity .9s ease}
+.hk-yon-gorunur{opacity:1}
+.hk-yon-y{
+  flex:1; display:flex; align-items:flex-end; gap:6px;
+  padding:0 18px calc(var(--guvenli-alt, 0px) + 22px);
+  color:rgba(246,236,228,.78); font-family:var(--font-ui); font-size:.64rem; font-weight:600; letter-spacing:.2em; text-transform:uppercase;
+}
+.hk-yon-sol{justify-content:flex-start; background:linear-gradient(90deg, rgba(246,236,228,.06), transparent 85%)}
+.hk-yon-sag{justify-content:flex-end; background:linear-gradient(270deg, rgba(246,236,228,.06), transparent 85%); border-left:1px dashed rgba(246,236,228,.14)}
+.hk-yon-y svg{flex:none}
+.hk-yon-y span{padding-bottom:4px}
 
 /* yukleniyor */
 .hk-yukleniyor{position:absolute; z-index:9; left:50%; top:50%; margin:-14px 0 0 -14px; color:var(--gul); opacity:0; transition:opacity .4s; pointer-events:none}
@@ -278,7 +290,7 @@
 .hk-duvar{flex:1; position:relative; min-height:0}
 .hk-ip{position:absolute; left:0; top:0; overflow:visible; pointer-events:none}
 .hk-ip path{fill:none; stroke:rgba(233,201,139,.5); stroke-width:1.2}
-.hk-pol{position:absolute; cursor:pointer}
+.hk-pol{position:absolute}
 .hk-pol-ic{position:relative; transform-origin:50% 0; transform:rotate(var(--r, 0deg)); opacity:0}
 .hk-pol-gorunur{opacity:1}
 .hk-pol-salin{animation:hk-salin 4.4s ease-in-out infinite}
@@ -436,7 +448,7 @@
 
 /* ---------- final ---------- */
 .hk-s-final .hk-govde{display:flex; flex-direction:column}
-.hk-fn{flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:.75rem; padding-bottom:28px}
+.hk-fn{flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:.75rem}
 .hk-fn > *{margin:0}
 .hk-fn-baslik{
   font-family:var(--font-el); font-weight:700; font-size:clamp(3.4rem, 17vw, 4.8rem); line-height:1.05;
@@ -458,14 +470,24 @@
 .hk-fn-cerceve img{display:block; width:100%; height:100%; object-fit:cover}
 .hk-fn-not{font-family:var(--font-el); font-size:1.55rem; line-height:1.25; color:var(--gul)}
 .hk-fn-yazi{max-width:28ch; font-style:italic; font-size:1.2rem; line-height:1.45}
-.hk-fn-bastan{
-  position:absolute; left:0; right:0; bottom:0; margin:0 auto; width:max-content; z-index:6;
-  display:flex; align-items:center; gap:7px; padding:9px 16px; border-radius:99px;
-  font-family:var(--font-ui); font-size:.7rem; letter-spacing:.14em; color:var(--soluk);
-  border:1px solid rgba(246,236,228,.18); background:rgba(13,10,20,.35);
-  opacity:0; pointer-events:none; transition:opacity 1.4s ease;
+.hk-fn-dugmeler{
+  position:relative; z-index:6; flex:none;
+  display:flex; flex-direction:column; align-items:center; gap:10px; padding-top:6px;
+  opacity:0; pointer-events:none; transition:opacity 1.4s ease, transform 1.4s ease; transform:translateY(8px);
 }
-.hk-fn-bastan-gorunur{opacity:1; pointer-events:auto}
+.hk-fn-dugmeler-gorunur{opacity:1; pointer-events:auto; transform:none}
+.hk-fn-dugme{display:flex; align-items:center; justify-content:center; gap:7px; border-radius:99px; font-family:var(--font-ui); transition:transform .15s ease}
+.hk-fn-dugme:active{transform:scale(.96)}
+.hk-fn-ana{
+  min-width:230px; padding:14px 26px; font-size:.9rem; font-weight:600; letter-spacing:.03em;
+  color:var(--gece); background:linear-gradient(135deg, var(--altin), var(--gul));
+  box-shadow:0 10px 24px -10px rgba(0,0,0,.7);
+}
+.hk-fn-bastan{
+  padding:8px 16px; font-size:.7rem; letter-spacing:.14em; color:var(--soluk);
+  border:1px solid rgba(246,236,228,.18); background:rgba(13,10,20,.35);
+}
+
 
 /* kucuk ekran (375x667) */
 @media (max-height:700px){
@@ -482,3 +504,4 @@
 @media (prefers-reduced-motion: reduce){
   .hk-kb, .hk-ly-son-salin, .hk-pol-salin, .hk-zarf{animation:none !important}
 }
+.hk-basliksiz .hk-govde{margin-top:16px}

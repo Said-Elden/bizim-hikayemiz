@@ -148,6 +148,13 @@ export async function sarkiCal(id) {
   if (dugme) dugme.hidden = false;
 }
 
+/** Calan sarkiyi yumusakca sondurur (ana ekrana gecerken). Sonraki sarkiCal bastan baslatir. */
+export function sarkiDurdur() {
+  istekNo++;
+  if (bag && simdiki) parcaSondur(simdiki);
+  simdiki = null;
+}
+
 /** true -> sessiz, false -> sesli. */
 export function sessizAc(deger) {
   sessiz = !!deger;
