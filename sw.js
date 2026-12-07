@@ -1,7 +1,7 @@
 // sw.js - Ajan 1. Once onbellek, sonra ag. Surum degisince eski onbellek silinir.
 // Asagidaki blogu araclar/hazirla.mjs her calistiginda yeniden yazar.
 // @@HAZIRLA-BASLA (hazirla.mjs yazar, elle degistirme)
-const SURUM = 'eeaab95c1a2b';
+const SURUM = 'b25ea52490ac';
 const DOSYALAR = [
   "./",
   "css/ana.css",
@@ -82,10 +82,10 @@ const DOSYALAR = [
   "veri/s-dilerim-ki.bin",
   "veri/s-ebru-beyaz.bin",
   "veri/s-lia-kalbim.bin",
-  "veri/s-mavi-ay.bin",
   "veri/s-maw-ruya.bin",
   "veri/s-onlife-vlyubilsya.bin",
   "veri/s-yalin-ben-bilmem.bin",
+  "veri/s-yalin-halbuki.bin",
   "veri/s-yalin-misafir.bin",
   "veri/s-yalin-sensiz.bin",
   "veri/s-yalin-sesinde.bin"
