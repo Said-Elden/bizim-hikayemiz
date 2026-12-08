@@ -34,3 +34,8 @@ export const notlariAl = (once) => istek('/notlar' + (once ? '?once=' + encodeUR
 export const notGonder = (kim, iv, veri) => istek('/notlar', { method: 'POST', govde: { kim, iv, veri } });
 export const vapidAl = () => istek('/vapid', { yetkisiz: true });
 export const abonelikGonder = (kim, abonelik) => istek('/abonelik', { method: 'POST', govde: { kim, abonelik } });
+export const dusunduGonder = (kim) => istek('/dusunuyorum', { method: 'POST', govde: { kim } });
+export const dusunceleriAl = () => istek('/dusunuyorum');
+export const planlariAl = () => istek('/planlar');
+export const planGonder = (kim, iv, veri, bildirim) => istek('/planlar', { method: 'POST', govde: { kim, iv, veri, bildirim } });
+export const planOnayla = (id, kim, bildirim) => istek('/planlar/onay', { method: 'POST', govde: { id, kim, bildirim } });

@@ -55,6 +55,17 @@ export function saatEtiketi(zaman) {
 
 export const ADLAR = { said: 'Said', semiha: 'Semiha' };
 export const digeri = (kim) => (kim === 'said' ? 'semiha' : 'said');
+export const kimOku = () => { const k = yerelOku('kim'); return k === 'said' || k === 'semiha' ? k : null; };
+
+// "Bu telefon kimin?" kucuk secici (Notlar disindaki sekmeler icin). Secince sonra() cagrilir.
+export function kimSecici(sonra) {
+  const sec = (k) => () => { yerelYaz('kim', k); document.dispatchEvent(new CustomEvent('ana-kim-degisti')); sonra?.(); };
+  return el('div', { sinif: 'kim-kucuk' },
+    el('p', { metin: 'Önce bu telefonun kimin olduğunu seç' }),
+    el('div', { sinif: 'kim-dugmeler' },
+      el('button', { type: 'button', sinif: 'kim-dugme', onclick: sec('semiha') }, el('b', { metin: 'Semiha' })),
+      el('button', { type: 'button', sinif: 'kim-dugme', onclick: sec('said') }, el('b', { metin: 'Said' }))));
+}
 
 export const SIMGE = {
   kalp: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3C7 16.7 3.2 13.6 3.2 9.3 3.2 6.6 5.3 4.6 7.8 4.6c1.7 0 3.2 1 4.2 2.4 1-1.4 2.5-2.4 4.2-2.4 2.5 0 4.6 2 4.6 4.7 0 4.3-3.8 7.4-8.8 11z"/></svg>',
@@ -64,5 +75,6 @@ export const SIMGE = {
   gonder: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5.5M6 11.5l6-6 6 6"/></svg>',
   kapat: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11m0-11l-11 11"/></svg>',
   zil: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5z"/><path d="M10 20.2a2.2 2.2 0 0 0 4 0"/></svg>',
+  takvim: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3.5v4M16 3.5v4"/><path d="M12 17.2c-1.9-1.3-3.2-2.3-3.2-3.7 0-.9.7-1.6 1.6-1.6.7 0 1.2.4 1.6.9.4-.5.9-.9 1.6-.9.9 0 1.6.7 1.6 1.6 0 1.4-1.3 2.4-3.2 3.7z"/></svg>',
   paylas: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14.5V4M8 7.5l4-4 4 4"/><path d="M8 11H6.5A1.5 1.5 0 0 0 5 12.5v6A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-6a1.5 1.5 0 0 0-1.5-1.5H16"/></svg>',
 };

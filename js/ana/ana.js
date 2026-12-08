@@ -5,13 +5,16 @@ import { erisimAyarla } from './api.js';
 import { bizKur } from './biz.js';
 import { fotolarKur } from './fotolar.js';
 import { notlarKur } from './notlar.js';
+import { planlarKur } from './planlar.js';
 
 const kok = document.getElementById('ana');
 const SEKMELER = [
   { ad: 'biz', etiket: 'Biz', simge: SIMGE.kalp },
+  { ad: 'planlar', etiket: 'Date', simge: SIMGE.takvim },
   { ad: 'fotolar', etiket: 'Fotoğraflar', simge: SIMGE.foto },
   { ad: 'notlar', etiket: 'Notlar', simge: SIMGE.zarf },
 ];
+const HASHLER = { '#notlar': 'notlar', '#fotolar': 'fotolar', '#planlar': 'planlar' };
 
 let ui = null;
 let aktif = null;
@@ -22,12 +25,14 @@ document.addEventListener('ana-ekran-ac', () => {
 
 // bildirime dokunma (sw.js) ve adres degisimi; kilit ekranindayken gelirse adres #notlar olur, acilinca oraya gider
 navigator.serviceWorker?.addEventListener('message', (e) => {
-  if (e.data?.tip !== 'notlar-ac') return;
-  if (location.hash !== '#notlar') history.replaceState(null, '', '#notlar');
-  if (ui && !kok.hidden) sekmeSec('notlar');
+  const tip = e.data?.tip;
+  if (tip !== 'notlar-ac' && tip !== 'sekme-ac') return;
+  const hash = tip === 'notlar-ac' ? '#notlar' : (e.data.hash || '');
+  if (location.hash !== hash) history.replaceState(null, '', location.pathname + location.search + hash);
+  if (ui && !kok.hidden) sekmeSec(HASHLER[hash] || 'biz');
 });
 window.addEventListener('hashchange', () => {
-  if (location.hash === '#notlar' && ui && !kok.hidden) sekmeSec('notlar');
+  if (HASHLER[location.hash] && ui && !kok.hidden) sekmeSec(HASHLER[location.hash]);
 });
 
 function ac() {
@@ -38,8 +43,7 @@ function ac() {
   if (!ui) ui = kur(d);
   const ilk = !aktif;
   kok.hidden = false;
-  if (location.hash === '#notlar') sekmeSec('notlar');
-  else if (location.hash === '#fotolar') sekmeSec('fotolar');
+  if (HASHLER[location.hash]) sekmeSec(HASHLER[location.hash]);
   else if (ilk) sekmeSec('biz');
   kok.classList.remove('ana-giris');
   void kok.offsetWidth;
@@ -79,6 +83,7 @@ function kur(d) {
     cubuk.append(b);
   }
   panelNesne.biz = bizKur(ortam);
+  panelNesne.planlar = planlarKur(ortam);
   panelNesne.fotolar = fotolarKur(ortam);
   panelNesne.notlar = notlarKur(ortam);
   for (const s of SEKMELER) {

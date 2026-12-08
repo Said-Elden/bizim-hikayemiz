@@ -1,7 +1,7 @@
 // sw.js - Ajan 1. Once onbellek, sonra ag. Surum degisince eski onbellek silinir.
 // Asagidaki blogu araclar/hazirla.mjs her calistiginda yeniden yazar.
 // @@HAZIRLA-BASLA (hazirla.mjs yazar, elle degistirme)
-const SURUM = '2090cbd92532';
+const SURUM = '7fb71d49d661';
 const DOSYALAR = [
   "./",
   "css/ana.css",
@@ -27,6 +27,7 @@ const DOSYALAR = [
   "js/ana/biz.js",
   "js/ana/fotolar.js",
   "js/ana/notlar.js",
+  "js/ana/planlar.js",
   "js/ana/yardimci.js",
   "js/efektler.js",
   "js/hikaye.js",
@@ -157,7 +158,7 @@ self.addEventListener('push', (e) => {
       body: yuk.govde || 'Sana bir not var',
       icon: 'ikonlar/ikon-192.png',
       badge: 'ikonlar/ikon-192.png',
-      tag: 'yeni-not',
+      tag: yuk.tag || 'yeni-not',
       renotify: true,
       data: { url },
     }),
@@ -173,7 +174,7 @@ self.addEventListener('notificationclick', (e) => {
     const p = pencereler.find((c) => c.url.startsWith(self.registration.scope)) || pencereler[0];
     if (p) {
       // acik uygulama: sayfayi yeniden yuklemeden Notlar'a gecsin (kilit aciksa sifre tekrar sorulmaz)
-      p.postMessage({ tip: 'notlar-ac' });
+      p.postMessage({ tip: 'sekme-ac', hash: new URL(hedef).hash });
       try { return await p.focus(); } catch (_) { return undefined; }
     }
     return self.clients.openWindow(hedef);

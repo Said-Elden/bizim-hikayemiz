@@ -1,6 +1,7 @@
 // biz.js - Ajan B. "Biz" sekmesi: birlikte gecen zaman, tekrar izle, gunun fotografi, son not.
-import { el, SIMGE, AYLAR, ADLAR, gunEtiketi, saatEtiketi, yerelOku } from './yardimci.js';
+import { el, SIMGE, AYLAR, ADLAR, digeri, gunEtiketi, saatEtiketi, yerelOku, kimOku, kimSecici } from './yardimci.js';
 import { fotoListesi } from './fotolar.js';
+import { dusunduGonder, dusunceleriAl } from './api.js';
 
 const BASLANGIC = new Date('2025-11-15T00:00:00+03:00');
 const GUNLER = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
@@ -40,6 +41,10 @@ export function bizKur(ortam) {
   const tarihSatiri = el('p', { sinif: 'ana-ust-etiket' });
   kaydir.append(el('header', { sinif: 'ana-baslik' }, tarihSatiri, el('h1', { metin: 'Biz' })));
 
+  // --- seni dusunuyorum ---
+  const dusun = dusunuyorumKur();
+  kaydir.append(dusun.el);
+
   // --- sayac ---
   const gunSayi = el('span', { sinif: 'biz-gun-sayi' });
   const saat = el('b'), dakika = el('b'), saniye = el('b');
@@ -59,10 +64,11 @@ export function bizKur(ortam) {
     el('span', { sinif: 'biz-izle-yazi' }, el('b', { metin: 'Hikayemizi tekrar izle' }), el('small', { metin: 'sarkılarıyla, baştan sona' })));
   kaydir.append(izle);
 
-  // --- gunun fotografi ---
+  // --- bugun: her gun degisen fotograf (altina yazi yok) ---
   const liste = fotoListesi(ortam.manifest);
   const gunFoto = el('figure', { sinif: 'biz-foto' });
-  if (liste.length) kaydir.append(el('h2', { sinif: 'ana-ara-baslik', metin: 'Günün fotoğrafı' }), gunFoto);
+  const bugunBaslik = el('h2', { sinif: 'ana-ara-baslik' });
+  if (liste.length) kaydir.append(bugunBaslik, gunFoto);
   let gosterilenGun = '';
   async function fotoCiz(simdi) {
     const g = simdi.toDateString();
@@ -70,15 +76,10 @@ export function bizKur(ortam) {
     gosterilenGun = g;
     const f = liste[gununIndeksi(liste.length, simdi)];
     gunFoto.textContent = '';
-    const img = el('img', { alt: f.not || 'Günün fotoğrafı', decoding: 'async' });
+    const img = el('img', { alt: 'Bugünün fotoğrafı', decoding: 'async' });
     const cerceve = el('button', { type: 'button', sinif: 'biz-foto-cerceve', 'aria-label': 'Fotoğrafı büyüt', onclick: () => ortam.fotoGoster?.(f.id) }, img);
     cerceve.style.aspectRatio = `${f.en} / ${f.boy}`;
     gunFoto.append(cerceve);
-    if (f.not || f.konum) {
-      gunFoto.append(el('figcaption', {},
-        f.not ? el('span', { sinif: 'biz-foto-not', metin: f.not }) : null,
-        f.konum ? el('span', { sinif: 'biz-foto-konum', metin: f.konum }) : null));
-    }
     try {
       img.src = await ortam.dosyaAl(f.dosya);
       await img.decode().catch(() => {});
@@ -115,6 +116,7 @@ export function bizKur(ortam) {
     const gun = Math.floor(fark / 86400000);
     const kalanSn = Math.floor((fark % 86400000) / 1000);
     gunSayi.textContent = gun.toLocaleString('tr-TR');
+    bugunBaslik.textContent = `Bugün · birlikte ${(gun + 1).toLocaleString('tr-TR')}. günümüz`;
     saat.textContent = iki(Math.floor(kalanSn / 3600));
     dakika.textContent = iki(Math.floor((kalanSn % 3600) / 60));
     saniye.textContent = iki(kalanSn % 60);
@@ -135,8 +137,92 @@ export function bizKur(ortam) {
     el: p,
     gorunurluk(aktifGorunur) {
       clearInterval(zaman);
+      dusun.gorunurluk(aktifGorunur);
       if (aktifGorunur) { guncelle(); zaman = setInterval(guncelle, 1000); }
     },
     en_ust() { kaydir.scrollTo({ top: 0, behavior: 'smooth' }); },
+  };
+}
+
+// "Seni dusunuyorum": tek dokunus, digerine bildirim gider. Altta: o bugun seni kac kez dusundu.
+function dusunuyorumKur() {
+  const kart = el('section', { sinif: 'dusun kart', 'aria-label': 'Seni düşünüyorum' });
+  const dugme = el('button', { type: 'button', sinif: 'dusun-dugme', 'aria-label': 'Seni düşünüyorum, ona haber ver' },
+    el('span', { sinif: 'dusun-kalp', html: SIMGE.kalp }));
+  const yazi = el('p', { sinif: 'dusun-yazi' });
+  const alt = el('p', { sinif: 'dusun-alt', 'aria-live': 'polite' });
+  const secim = el('div', { sinif: 'dusun-secim' });
+  kart.append(dugme, el('div', { sinif: 'dusun-metin' }, yazi, alt), secim);
+
+  let gonderiliyor = false;
+  let bekle = 0;
+  let zaman = 0;
+  let sonDurum = '';
+  const varsayilanAlt = () => { const k = kimOku(); return k ? `Kalbe dokun, ${ADLAR[digeri(k)]}'${k === 'said' ? 'ya' : 'e'} haber gitsin` : ''; };
+
+  function ciz() {
+    const k = kimOku();
+    secim.textContent = '';
+    dugme.disabled = !k;
+    if (!k) {
+      yazi.textContent = 'Seni düşünüyorum';
+      alt.textContent = '';
+      secim.append(kimSecici(() => { ciz(); yukle(); }));
+      return;
+    }
+    yazi.textContent = 'Seni düşünüyorum';
+    if (!sonDurum) alt.textContent = varsayilanAlt();
+  }
+
+  async function yukle() {
+    const k = kimOku();
+    if (!k) return;
+    try {
+      const liste = await dusunceleriAl();
+      const bugun = new Date().toDateString();
+      const sayi = (Array.isArray(liste) ? liste : []).filter((d) => d.kim === digeri(k) && new Date(d.zaman).toDateString() === bugun).length;
+      sonDurum = sayi ? `${ADLAR[digeri(k)]} bugün seni ${sayi} kez düşündü 💭` : '';
+      if (!gonderiliyor && Date.now() > bekle) alt.textContent = sonDurum || varsayilanAlt();
+    } catch { /* cevrimdisi: sessiz gec */ }
+  }
+
+  function kalpler() {
+    for (let i = 0; i < 7; i++) {
+      const s = el('span', { sinif: 'dusun-ucan', html: SIMGE.kalp });
+      s.style.setProperty('--x', `${Math.round((Math.random() - 0.5) * 120)}px`);
+      s.style.setProperty('--g', `${i * 70}ms`);
+      s.style.setProperty('--b', `${0.6 + Math.random() * 0.6}`);
+      dugme.append(s);
+      setTimeout(() => s.remove(), 1900);
+    }
+  }
+
+  dugme.addEventListener('click', async () => {
+    const k = kimOku();
+    if (!k || gonderiliyor) return;
+    gonderiliyor = true;
+    kalpler();
+    dugme.classList.remove('dusun-atti'); void dugme.offsetWidth; dugme.classList.add('dusun-atti');
+    try { navigator.vibrate?.(30); } catch { /* yok */ }
+    try {
+      await dusunduGonder(k);
+      alt.textContent = `${ADLAR[digeri(k)]}'${k === 'said' ? 'ya' : 'e'} haber gitti 💛`;
+    } catch {
+      alt.textContent = 'Şu an gönderemedim, birazdan tekrar dene';
+    }
+    gonderiliyor = false;
+    bekle = Date.now() + 4000;
+    setTimeout(() => { if (Date.now() >= bekle) alt.textContent = sonDurum || varsayilanAlt(); }, 4100);
+  });
+
+  document.addEventListener('ana-kim-degisti', () => { sonDurum = ''; ciz(); yukle(); });
+  ciz();
+
+  return {
+    el: kart,
+    gorunurluk(acik) {
+      clearInterval(zaman);
+      if (acik) { yukle(); zaman = setInterval(yukle, 60000); }
+    },
   };
 }

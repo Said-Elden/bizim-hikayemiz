@@ -8,12 +8,12 @@ const SAYFA = 100;
 const EN_FAZLA_HARF = 2000;
 const BAGLANAMADIM = 'Şu an bağlanamadım, birazdan tekrar dene';
 
-async function sifrele(anahtar, metin) {
+export async function sifrele(anahtar, metin) {
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const s = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, anahtar, new TextEncoder().encode(metin)));
   return { iv: baytBase64(iv), veri: baytBase64(s) };
 }
-async function coz(anahtar, iv, veri) {
+export async function coz(anahtar, iv, veri) {
   const d = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: base64Bayt(iv) }, anahtar, base64Bayt(veri));
   return new TextDecoder().decode(d);
 }
@@ -54,7 +54,7 @@ export function notlarKur(ortam) {
   // --- kim secimi ---
   function secimCiz() {
     secim.textContent = '';
-    const sec = (k) => () => { yerelYaz('kim', k); kimGuncelle(); bildirim.ciz(); yenile(); };
+    const sec = (k) => () => { yerelYaz('kim', k); document.dispatchEvent(new CustomEvent('ana-kim-degisti')); yenile(); };
     secim.append(
       el('p', { sinif: 'kim-soru', metin: 'Bu telefon kimin?' }),
       el('p', { sinif: 'kim-aciklama', metin: 'Bir kere seçmen yeter. Notlar bu isimle gider.' }),
@@ -70,7 +70,7 @@ export function notlarKur(ortam) {
     if (!k) { secimCiz(); kimSatiri.textContent = 'ikimizin köşesi'; }
     else {
       kimSatiri.append(`${ADLAR[k]} olarak yazıyorsun · `,
-        el('button', { type: 'button', sinif: 'kim-degistir', onclick: () => { yerelYaz('kim', null); kimGuncelle(); bildirim.ciz(); } }, 'değiştir'));
+        el('button', { type: 'button', sinif: 'kim-degistir', onclick: () => { yerelYaz('kim', null); document.dispatchEvent(new CustomEvent('ana-kim-degisti')); } }, 'değiştir'));
       yazAlan.placeholder = `${ADLAR[digeri(k)]}'${k === 'said' ? 'ya' : 'e'} bir not bırak...`;
     }
     listeCiz();
@@ -239,6 +239,7 @@ export function notlarKur(ortam) {
     if (acik) zaman = setInterval(yenile, YENILE_MS);
   }
 
+  document.addEventListener('ana-kim-degisti', () => { kimGuncelle(); bildirim.ciz(); });
   onbellekOku().then(() => { kimGuncelle(); });
   yazBoyut();
 
