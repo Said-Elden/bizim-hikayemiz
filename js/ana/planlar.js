@@ -7,7 +7,6 @@ import { sifrele, coz } from './notlar.js';
 const GUNLER = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
 
 export const FIKIRLER = [
-  { simge: '🌅', ad: 'Sahilde gün batımı' },
   { simge: '🧺', ad: 'Piknik' },
   { simge: '🍳', ad: 'Uzun bir kahvaltı' },
   { simge: '🎬', ad: 'Sinemaya gidelim' },
@@ -17,14 +16,10 @@ export const FIKIRLER = [
   { simge: '🍰', ad: 'Tatlıcı turu' },
   { simge: '🍦', ad: 'Dondurma ve yürüyüş' },
   { simge: '🎳', ad: 'Bowling' },
-  { simge: '🎡', ad: 'Lunapark' },
-  { simge: '🖼️', ad: 'Müze ya da sergi' },
-  { simge: '📚', ad: 'Kitapçı gezmek' },
   { simge: '🎲', ad: 'Kutu oyunu gecesi' },
   { simge: '🎤', ad: 'Karaoke' },
   { simge: '📸', ad: 'Fotoğraf yürüyüşü' },
   { simge: '✨', ad: 'Yıldızları izlemek' },
-  { simge: '🚗', ad: 'Günübirlik kaçamak' },
 ];
 
 function gunYazisi(tarih, saat) {
